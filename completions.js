@@ -13,7 +13,7 @@ function normalizeCompletionDate(value) {
 
 const completionFields = ['date', 'hole'];
 const completionType = id => id.includes('-') ? 'cip' : 'h';
-// A reinforcement cage belongs to the range of its H-file prefix.
+// Rig ranges use the leading number, including when a hole has a letter suffix.
 const rigRanges = [
   {h: [[97, 169], [249, 289]], cip: [[97, 175], [249, 289]]},
   {h: [[317, 395]], cip: [[317, 395]]},
@@ -27,7 +27,7 @@ const CompletionTools = {
     const planned = rigRanges.map(() => ({h: 0, cip: 0}));
     for (const {id} of holes) {
       const type = completionType(id);
-      const prefix = Number(id.split('-')[0]);
+      const prefix = Number.parseInt(id, 10);
       const index = rigRanges.findIndex(ranges => ranges[type].some(([first, last]) => first <= prefix && prefix <= last));
       if (index < 0) continue;
       byHole.set(id, index);
