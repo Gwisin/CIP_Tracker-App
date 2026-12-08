@@ -1078,7 +1078,7 @@ applicantForm.onsubmit = async event => {
     Object.assign(account, saved);
     if (profile.isConnected) renderApplicantProfile(profile, account);
     applicantDialog.close();
-    if (profile.isConnected || await loadUsers()) {
+    if (await loadUsers()) {
       $('users-status').textContent = `${account.email} 계정의 신청자 정보를 저장했습니다.`;
     }
   } catch (error) {
@@ -1105,6 +1105,11 @@ async function loadUsers() {
       const row=users.insertRow();
       const profile = row.insertCell();
       renderApplicantProfile(profile, account);
+      if (account.role === 'admin') {
+        row.insertCell().textContent = roleName.admin;
+        row.insertCell().textContent = '—';
+        continue;
+      }
       const role=document.createElement('select');
       role.setAttribute('aria-label',`${account.email} 권한`);
       const awaitingApproval = account.role === 'pending';
@@ -1298,3 +1303,4 @@ async function load() {
   }
 }
 load();
+

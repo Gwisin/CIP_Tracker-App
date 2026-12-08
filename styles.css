@@ -212,6 +212,7 @@ td { padding: 8px 9px; border-bottom: 1px solid #e6edf1; vertical-align: top; fo
 .mypage-profile dd { font-weight: 650; overflow-wrap: anywhere; }
 #approvals-count:not(:empty) { margin-block: 8px; font-size: var(--app-text-small); }
 #refresh-users { font-size: inherit; }
+.approvals :is(th, td) { border-inline: 0; }
 .approvals td:first-child { overflow-wrap: anywhere; }
 .approvals th:last-child { width: 90px; }
 .approvals .message { margin-top: 14px; }
@@ -472,3 +473,4 @@ button.header-action[aria-current="page"] { background: var(--soft); padding-inl
   .progress-panel { padding: 10px; }
   .progress-table th, .progress-table td { padding-inline: 2px; font-size: 12px; }
 }
+
