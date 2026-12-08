@@ -195,7 +195,6 @@ function refreshTimeline() {
   rigDate.min = firstDate;
   rigDate.max = today;
   timeline.disabled = firstDate === today;
-  $('timeline-start').textContent = firstDate === today ? '' : firstDate;
   renderTimeline();
 }
 function selectTimelineDay(day) {
@@ -747,11 +746,11 @@ function renderHistory() {
       }
       const label = historyLabels[kind];
       row.insertCell().textContent = label;
+      row.insertCell().textContent = `${ids.length}개`;
       const numbers = document.createElement('div');
       numbers.className = 'record-holes';
       numbers.append(...ids.map(id => recordHoleButton(id, label)));
       row.insertCell().append(numbers);
-      row.insertCell().textContent = `${ids.length}개`;
       if (index === 0) {
         const historyCell = row.insertCell();
         historyCell.rowSpan = categories.length;

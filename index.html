@@ -130,7 +130,6 @@
             <button type="button" id="timeline-prev" aria-label="이전 날짜">‹</button>
             <input type="range" id="timeline-date" min="0" max="0" step="1" value="0" disabled>
             <button type="button" id="timeline-next" aria-label="다음 날짜">›</button>
-            <div class="timeline-endpoints" aria-hidden="true"><span id="timeline-start"></span><span>오늘</span></div>
           </div>
           <div class="timeline-details">
             <p id="timeline-summary" role="status"></p>
@@ -156,7 +155,7 @@
         <section class="board progress-panel daily-panel" aria-labelledby="daily-progress-title">
           <div class="section-title"><h2 id="daily-progress-title">일자별 시공현황</h2><button type="button" id="view-records" aria-controls="record-manager">홀 번호 보기</button></div>
           <table class="progress-table">
-            <thead><tr><th scope="col">완료일</th><th scope="col">공</th><th scope="col">H파일</th><th scope="col">철근망</th></tr></thead>
+            <thead><tr><th scope="col">완료일</th><th scope="col">수량</th><th scope="col">H파일</th><th scope="col">철근망</th></tr></thead>
             <tbody id="daily-progress"></tbody>
           </table>
           <p class="progress-note" id="daily-progress-empty" hidden>등록된 타설기록이 없습니다.</p>
@@ -170,8 +169,8 @@
     <div id="history-list" class="history-list" tabindex="0" aria-label="일자별 타설 기록">
       <p id="history-empty" hidden>등록된 타설기록이 없습니다.</p>
       <table id="history-table" class="history-table" aria-labelledby="history-title" hidden>
-        <colgroup><col class="history-date"><col class="history-kind"><col><col class="history-count"><col class="history-latest"></colgroup>
-        <thead><tr><th scope="col">완료일</th><th scope="col">구분</th><th scope="col">홀 번호</th><th scope="col">수량</th><th scope="col">이력관리</th></tr></thead>
+        <colgroup><col class="history-date"><col class="history-kind"><col class="history-count"><col><col class="history-latest"></colgroup>
+        <thead><tr><th scope="col">완료일</th><th scope="col">구분</th><th scope="col">수량</th><th scope="col">홀 번호</th><th scope="col">이력관리</th></tr></thead>
       </table>
     </div>
     <p id="record-message" class="message ok" role="status"></p>
