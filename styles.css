@@ -61,13 +61,15 @@ main { width: 100%; max-width: 1800px; margin: auto; padding: 26px 28px 36px; }
 }
 :is(#tracker, #record-manager, #mypage) h1 { font-size: 24px; }
 :is(#tracker, #mypage, #entries, #confirm) h2 { font-size: var(--app-text-section); }
-.overall { font-size: var(--app-text-small, 12px); font-variant-numeric: tabular-nums; }
-.metrics { display: flex; align-items: center; gap: 32px; flex-wrap: wrap; margin: 0 0 22px; }
-.metrics > div { display: flex; align-items: baseline; gap: 12px; }
-.metrics > div + div { border-left: 1px solid var(--line); padding-left: 32px; }
+.tracker-summary { margin-bottom: 16px; }
+.tracker-summary .heading { flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 4px; }
+.overall, .metrics { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.metrics { display: flex; align-items: center; gap: 4px 16px; flex-wrap: wrap; }
+.metrics > div { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.metrics > div + div { border-left: 1px solid var(--line); padding-left: 16px; }
 .metrics dt { display: flex; align-items: center; gap: 5px; color: var(--muted); }
-.metrics dd { color: var(--muted); white-space: nowrap; }
-.metrics strong { font-size: var(--app-text-section); font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+.metrics dd { color: var(--muted); }
+.overall strong, .metrics strong { font-weight: 650; color: var(--ink); }
 .board { background: #fff; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 16px; }
 .dashboard-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
 .dashboard-layout .board { margin-bottom: 0; }
@@ -356,9 +358,6 @@ dialog .action-row { justify-content: flex-end; }
   .account .header-action { gap: 2px; font-size: 11px; }
   main { padding: 18px 10px 24px; }
   .heading { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 16px; }
-  .metrics { gap: 9px 16px; margin-bottom: 16px; }
-  .metrics > div { gap: 6px; flex-wrap: wrap; }
-  .metrics > div + div { padding-left: 0; border-left: 0; }
   .drawing-toolbar { padding: 14px 12px; }
   #hole-search { width: 100%; }
   .map-navigation { gap: 4px; padding-inline: 8px; }
@@ -456,14 +455,18 @@ button.header-action[aria-current="page"] { background: var(--soft); padding-inl
 @media (min-width: 850px) and (orientation: landscape) {
   main { padding-top: 14px; }
   .tracker-summary { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 20px; margin-bottom: 12px; }
-  .tracker-summary .heading { flex: 1 1 auto; margin-bottom: 0; }
-  .tracker-summary .metrics { margin: 0; }
+  .tracker-summary .heading { flex: 1 1 auto; flex-direction: row; align-items: flex-end; gap: 16px; margin-bottom: 0; }
   .dashboard-layout { grid-template-columns: minmax(0, 1.1fr) minmax(310px, 1fr); }
   .drawing-toolbar { padding: 8px 12px; }
   .map-navigation { padding: 4px 8px; }
   .map-footer { min-height: 0; padding: 6px 10px; }
   .map-timeline { padding: 6px 10px 8px; }
   #map { height: clamp(150px, var(--wide-map-height, calc(100dvh - 430px)), 720px); aspect-ratio: auto; }
+}
+@media (max-width: 420px) {
+  .metrics { gap: 4px 8px; }
+  .metrics > div, .metrics dt { gap: 4px; }
+  .metrics > div + div { padding-left: 8px; }
 }
 @media (max-width: 700px) {
   .history-panel { padding: 14px; }

@@ -1273,10 +1273,14 @@ async function load() {
     holes=data.holes;
     byId=new Map(holes.map(hole=>[hole.id,hole]));
     rigAssignments = CompletionTools.assignRigs(holes);
+    const planned = {h: 0, cip: 0};
+    for (const {id} of holes) planned[typeOf(id)]++;
+    $('total').textContent = holes.length.toLocaleString('ko-KR');
+    $('h-total').textContent = planned.h;
+    $('cip-total').textContent = planned.cip;
     for (const [id, revision] of Object.entries(data.deletedRevisions || {})) revisions.set(id, revision);
     for (const memo of data.memos || []) memos.set(memo.id, memo);
     applyRecords(data.records);
-    $('total').textContent=holes.length;
     $('gate').hidden=true;
     document.body.classList.remove('gate-open', 'login-open');
     $('header-title').hidden = true;
