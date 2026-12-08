@@ -582,29 +582,187 @@ function recordHoleButton(id, label) {
   };
   return button;
 }
+const historyPopup = $('completion-history');
+const historyLabels = {h:'H파일', cip:'철근망'};
+const historyActions = {create:'작성', edit:'수정', legacy:'기존 기록'};
+const historyTime = new Intl.DateTimeFormat('sv-SE', {
+  timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit',
+  hour:'2-digit', minute:'2-digit', hourCycle:'h23',
+});
+let historyLatest = new Map();
+let historyRequest = 0;
+let activeHistory;
+let historyCloseTimer;
+const historyKey = (date, kind) => `${date}:${kind}`;
+
+function historyTimestamp(savedAt) {
+  const time = document.createElement('time');
+  const instant = new Date(savedAt * 1000);
+  time.dateTime = instant.toISOString();
+  time.textContent = historyTime.format(instant);
+  return time;
+}
+function updateHistoryButton(button) {
+  const {date, kind} = button.dataset;
+  const latest = historyLatest.get(historyKey(date, kind));
+  button.replaceChildren();
+  button.setAttribute('aria-label', `${date} ${historyLabels[kind]} 이력`);
+  if (!latest) {
+    button.textContent = '—';
+    return;
+  }
+  const name = document.createElement('strong');
+  name.textContent = latest.name;
+  const time = historyTimestamp(latest.savedAt);
+  button.setAttribute('aria-label', `${date} ${historyLabels[kind]} 이력, ${latest.name}, ${time.textContent}`);
+  button.append(name, time);
+}
+async function refreshHistoryLatest() {
+  const request = ++historyRequest;
+  try {
+    const {latest} = await api('/api/completion-history');
+    if (request !== historyRequest) return;
+    historyLatest = new Map(latest.map(item => [historyKey(item.date, item.kind), item]));
+  } catch {
+    // The records table stays usable while the history service is unavailable.
+    if (request !== historyRequest) return;
+  }
+  for (const button of $('history-list').querySelectorAll('.history-trigger')) updateHistoryButton(button);
+}
+function closeCompletionHistory(restoreFocus = false) {
+  clearTimeout(historyCloseTimer);
+  if (!activeHistory) return;
+  const {button} = activeHistory;
+  activeHistory = null;
+  button.setAttribute('aria-expanded', 'false');
+  historyPopup.hidden = true;
+  if (restoreFocus) button.focus({preventScroll:true});
+}
+function scheduleHistoryClose() {
+  if (activeHistory && !activeHistory.pinned) {
+    clearTimeout(historyCloseTimer);
+    historyCloseTimer = setTimeout(closeCompletionHistory, 150);
+  }
+}
+function positionCompletionHistory(button) {
+  const anchor = button.getBoundingClientRect();
+  const left = Math.max(8, Math.min(anchor.right - historyPopup.offsetWidth, innerWidth - historyPopup.offsetWidth - 8));
+  const below = anchor.bottom + 5;
+  const above = anchor.top - historyPopup.offsetHeight - 5;
+  const top = below + historyPopup.offsetHeight <= innerHeight - 8 ? below : Math.max(8, above);
+  historyPopup.style.left = `${left}px`;
+  historyPopup.style.top = `${top}px`;
+}
+function historyDescription(action, {id, beforeDate, afterDate}) {
+  if (action === 'legacy') return `${id} 마지막 저장`;
+  if (beforeDate === afterDate) return `${id} 다시 저장`;
+  if (!beforeDate) return `${id} ${action === 'create' ? '등록' : '추가'}`;
+  if (!afterDate) return `${id} 삭제`;
+  return `${id} · ${beforeDate} → ${afterDate}`;
+}
+async function showCompletionHistory(button, {pin = false, focus = false} = {}) {
+  clearTimeout(historyCloseTimer);
+  if (activeHistory?.button === button) {
+    if (pin && activeHistory.pinned) closeCompletionHistory(focus);
+    else if (pin) {
+      activeHistory.pinned = true;
+      if (focus) historyPopup.focus();
+    }
+    return;
+  }
+  if (activeHistory?.pinned && !pin) return;
+  closeCompletionHistory();
+  const selection = {button, pinned:pin};
+  activeHistory = selection;
+  const {date, kind} = button.dataset;
+  $('completion-history-scope').textContent = `${date} · ${historyLabels[kind]}`;
+  const list = $('completion-history-events');
+  const status = $('completion-history-status');
+  list.replaceChildren();
+  status.textContent = '이력을 불러오는 중입니다.';
+  button.setAttribute('aria-expanded', 'true');
+  historyPopup.hidden = false;
+  historyPopup.scrollTop = 0;
+  positionCompletionHistory(button);
+  if (focus) historyPopup.focus();
+  try {
+    const {history} = await api('/api/completion-history?' + new URLSearchParams({date, kind}));
+    if (activeHistory !== selection) return;
+    status.textContent = history.length ? '' : '표시할 이력이 없습니다.';
+    for (const {action, name, savedAt, changes} of history) {
+      const item = document.createElement('li');
+      const heading = document.createElement('div');
+      const author = document.createElement('strong');
+      author.textContent = `${historyActions[action]} · ${name}`;
+      heading.append(author, historyTimestamp(savedAt));
+      const detail = document.createElement('p');
+      detail.textContent = changes.map(change => historyDescription(action, change)).join(', ');
+      item.append(heading, detail);
+      list.append(item);
+    }
+  } catch {
+    if (activeHistory !== selection) return;
+    status.textContent = '이력을 불러오지 못했습니다. 다시 열어 주세요.';
+  }
+  positionCompletionHistory(button);
+}
+function historyButton(date, kind) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'history-trigger';
+  button.dataset.date = date;
+  button.dataset.kind = kind;
+  button.setAttribute('aria-controls', historyPopup.id);
+  button.setAttribute('aria-expanded', 'false');
+  updateHistoryButton(button);
+  button.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') showCompletionHistory(button);
+  });
+  button.addEventListener('pointerleave', scheduleHistoryClose);
+  button.onclick = event => showCompletionHistory(button, {pin:true, focus:event.detail === 0});
+  return button;
+}
+historyPopup.addEventListener('pointerenter', () => clearTimeout(historyCloseTimer));
+historyPopup.addEventListener('pointerleave', scheduleHistoryClose);
+document.addEventListener('pointerdown', event => {
+  if (activeHistory && !historyPopup.contains(event.target) && !event.target.closest('.history-trigger')) closeCompletionHistory();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && activeHistory) closeCompletionHistory(historyPopup.contains(document.activeElement));
+});
+$('history-list').addEventListener('scroll', () => closeCompletionHistory());
+window.addEventListener('resize', () => closeCompletionHistory());
+
 function renderHistory() {
+  closeCompletionHistory();
   const groups = completionDays;
   $('history-count').textContent = `${groups.length}일 · ${Object.keys(records).length}개 홀`;
-  const list = $('history-list');
-  list.replaceChildren();
-  for (const {date, total, h, cip} of groups.slice(0, historyLimit)) {
-    const card = document.createElement('section');
-    card.className = 'history-card';
-    const heading = document.createElement('h3');
-    heading.textContent = `${date} · ${total}개`;
-    card.append(heading);
-    for (const [label, ids] of [['H파일', h], ['철근망', cip]]) {
-      if (!ids.length) continue;
-      const summary = document.createElement('p');
-      summary.textContent = `${label} ${ids.length}개`;
+  const table = $('history-table');
+  for (const body of [...table.tBodies]) body.remove();
+  table.hidden = !groups.length;
+  $('history-empty').hidden = Boolean(groups.length);
+  for (const {date, h, cip} of groups.slice(0, historyLimit)) {
+    const categories = [['h', h], ['cip', cip]].filter(([, ids]) => ids.length);
+    const body = table.createTBody();
+    for (const [index, [kind, ids]] of categories.entries()) {
+      const row = body.insertRow();
+      if (index === 0) {
+        const day = document.createElement('th');
+        day.scope = 'rowgroup';
+        day.rowSpan = categories.length;
+        day.textContent = date;
+        row.append(day);
+      }
+      const label = historyLabels[kind];
+      row.insertCell().textContent = label;
       const numbers = document.createElement('div');
       numbers.className = 'record-holes';
       numbers.append(...ids.map(id => recordHoleButton(id, label)));
-      card.append(summary, numbers);
+      row.insertCell().append(numbers);
+      row.insertCell().textContent = `${ids.length}개`;
+      row.insertCell().append(historyButton(date, kind));
     }
-    list.append(card);
   }
-  if (!groups.length) list.textContent = '등록된 타설기록이 없습니다.';
   const remaining = groups.length - historyLimit;
   $('history-more').hidden = remaining <= 0;
   $('history-more').textContent = `더보기 · ${Math.max(0, remaining)}일 남음`;
@@ -618,6 +776,7 @@ $('history-more').onclick = () => {
   list.scrollBy({top:240, behavior:'smooth'});
 };
 function openEntryDialog(focusTarget) {
+  closeCompletionHistory();
   $('record-message').textContent = '';
   $('entries').showModal();
   focusTarget.focus();
@@ -702,8 +861,9 @@ async function writeRecords() {
   $('close-entry').disabled = true;
   message('기록을 저장하는 중입니다.');
   try {
-    const data = await api('/api/completions', {method:'POST', body:{items}});
+    const data = await api('/api/completions', {method:'POST', body:{items, editing:Boolean(editing)}});
     applyRecords(data.records);
+    if (mainView === 'record-manager') refreshHistoryLatest();
     const updated = items.filter(item => item.date !== null);
     if (updated.length) state.selected = updated.at(-1).id;
     if (updated.length && viewport?.scale >= 4) {
@@ -853,6 +1013,7 @@ function showGate(title,text,{signIn=false,reload=false}={}) {
 }
 function showMainView(view) {
   closeHolePopup();
+  closeCompletionHistory();
   mainView = view;
   for (const [panel, menu] of Object.entries(mainViews)) {
     const active = panel === view;
@@ -861,6 +1022,7 @@ function showMainView(view) {
     else $(menu).removeAttribute('aria-current');
   }
   if (view === 'tracker') render();
+  if (view === 'record-manager') refreshHistoryLatest();
   if (view === 'mypage' && user.role === 'admin') loadUsers();
 }
 for (const [view, menu] of Object.entries(mainViews)) {
