@@ -1036,6 +1036,47 @@ const applicantForm = $('applicant-edit-form');
 const applicantFields = $('applicant-edit-fields');
 let editingApplicant = null;
 
+// Format domestic numbers without truncating international or invalid input.
+function formatPhone(value) {
+  const raw = String(value ?? '').trim();
+  if (!/^[\d ()-]*$/.test(raw)) return raw;
+  const digits = raw.replace(/\D/g, '');
+  if (/^1\d{7}$/.test(digits)) return `${digits.slice(0, 4)}-${digits.slice(4)}`;
+  if (!digits.startsWith('0') || digits.length > (digits.startsWith('02') ? 10 : 11)) return raw;
+  const prefixLength = digits.startsWith('02') ? 2 : 3;
+  if (digits.length <= prefixLength) return digits;
+  const prefix = digits.slice(0, prefixLength);
+  const rest = digits.slice(prefixLength);
+  if (rest.length <= 4) return `${prefix}-${rest}`;
+  const middleLength = rest.length === 8 ? 4 : 3;
+  return `${prefix}-${rest.slice(0, middleLength)}-${rest.slice(middleLength)}`;
+}
+function attachPhoneFormatting(field) {
+  field.addEventListener('input', () => {
+    const raw = field.value;
+    const formatted = formatPhone(raw);
+    if (formatted === raw) return;
+    const start = field.selectionStart;
+    const end = field.selectionEnd;
+    const digitsBefore = position => raw.slice(0, position).replace(/\D/g, '').length;
+    const positionAfter = count => {
+      if (!count) return 0;
+      let seen = 0;
+      for (let index = 0; index < formatted.length; index++) {
+        if (/\d/.test(formatted[index]) && ++seen === count) return index + 1;
+      }
+      return formatted.length;
+    };
+    field.value = formatted;
+    if (start !== null && end !== null) {
+      field.setSelectionRange(start === raw.length ? formatted.length : positionAfter(digitsBefore(start)),
+        end === raw.length ? formatted.length : positionAfter(digitsBefore(end)));
+    }
+  });
+}
+attachPhoneFormatting($('registration-form').elements.namedItem('phone'));
+attachPhoneFormatting(applicantForm.elements.namedItem('phone'));
+
 function renderApplicantProfile(profile, account) {
   profile.replaceChildren();
   if (account.applicant) {
@@ -1044,7 +1085,7 @@ function renderApplicantProfile(profile, account) {
     const company = document.createElement('div');
     company.textContent = account.company;
     const phone = document.createElement('div');
-    phone.textContent = account.phone;
+    phone.textContent = formatPhone(account.phone);
     profile.append(name, company, phone);
   }
   const email = document.createElement('div');
@@ -1054,7 +1095,7 @@ function renderApplicantProfile(profile, account) {
 function openApplicantEditor(account, profile) {
   editingApplicant = {account, profile};
   for (const name of ['company', 'applicant', 'phone']) {
-    applicantForm.elements.namedItem(name).value = account[name] ?? '';
+    applicantForm.elements.namedItem(name).value = name === 'phone' ? formatPhone(account.phone) : account[name] ?? '';
   }
   $('applicant-edit-email').textContent = account.email;
   $('applicant-edit-status').textContent = '';
@@ -1303,4 +1344,5 @@ async function load() {
   }
 }
 load();
+
 
