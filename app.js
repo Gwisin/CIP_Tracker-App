@@ -143,7 +143,7 @@ function renderDailyProgress() {
     const row = document.createElement('tr');
     const heading = document.createElement('th');
     heading.scope = 'row';
-    heading.textContent = date;
+    heading.textContent = CompletionTools.displayDate(date);
     row.append(heading);
     row.insertCell().textContent = total;
     row.insertCell().textContent = h.length;
@@ -584,7 +584,6 @@ function recordHoleButton(id, label) {
 }
 const historyPopup = $('completion-history');
 const historyLabels = {h:'H파일', cip:'철근망'};
-const historyActions = {create:'작성', edit:'수정', legacy:'기존 기록'};
 const historyTime = new Intl.DateTimeFormat('sv-SE', {
   timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit',
   hour:'2-digit', minute:'2-digit', hourCycle:'h23',
@@ -593,20 +592,21 @@ let historyLatest = new Map();
 let historyRequest = 0;
 let activeHistory;
 let historyCloseTimer;
-const historyKey = (date, kind) => `${date}:${kind}`;
+
 
 function historyTimestamp(savedAt) {
   const time = document.createElement('time');
   const instant = new Date(savedAt * 1000);
   time.dateTime = instant.toISOString();
-  time.textContent = historyTime.format(instant);
+  const [date, clock] = historyTime.format(instant).split(' ');
+  time.textContent = `${CompletionTools.displayDate(date)} ${clock}`;
   return time;
 }
 function updateHistoryButton(button) {
-  const {date, kind} = button.dataset;
-  const latest = historyLatest.get(historyKey(date, kind));
+  const {date} = button.dataset;
+  const latest = historyLatest.get(date);
   button.replaceChildren();
-  button.setAttribute('aria-label', `${date} ${historyLabels[kind]} 이력`);
+  button.setAttribute('aria-label', `${CompletionTools.displayDate(date)} 이력`);
   if (!latest) {
     button.textContent = '—';
     return;
@@ -614,7 +614,7 @@ function updateHistoryButton(button) {
   const name = document.createElement('strong');
   name.textContent = latest.name;
   const time = historyTimestamp(latest.savedAt);
-  button.setAttribute('aria-label', `${date} ${historyLabels[kind]} 이력, ${latest.name}, ${time.textContent}`);
+  button.setAttribute('aria-label', `${CompletionTools.displayDate(date)} 이력, ${latest.name}, ${time.textContent}`);
   button.append(name, time);
 }
 async function refreshHistoryLatest() {
@@ -622,7 +622,7 @@ async function refreshHistoryLatest() {
   try {
     const {latest} = await api('/api/completion-history');
     if (request !== historyRequest) return;
-    historyLatest = new Map(latest.map(item => [historyKey(item.date, item.kind), item]));
+    historyLatest = new Map(latest.map(item => [item.date, item]));
   } catch {
     // The records table stays usable while the history service is unavailable.
     if (request !== historyRequest) return;
@@ -653,13 +653,6 @@ function positionCompletionHistory(button) {
   historyPopup.style.left = `${left}px`;
   historyPopup.style.top = `${top}px`;
 }
-function historyDescription(action, {id, beforeDate, afterDate}) {
-  if (action === 'legacy') return `${id} 마지막 저장`;
-  if (beforeDate === afterDate) return `${id} 다시 저장`;
-  if (!beforeDate) return `${id} ${action === 'create' ? '등록' : '추가'}`;
-  if (!afterDate) return `${id} 삭제`;
-  return `${id} · ${beforeDate} → ${afterDate}`;
-}
 async function showCompletionHistory(button, {pin = false, focus = false} = {}) {
   clearTimeout(historyCloseTimer);
   if (activeHistory?.button === button) {
@@ -674,8 +667,8 @@ async function showCompletionHistory(button, {pin = false, focus = false} = {}) 
   closeCompletionHistory();
   const selection = {button, pinned:pin};
   activeHistory = selection;
-  const {date, kind} = button.dataset;
-  $('completion-history-scope').textContent = `${date} · ${historyLabels[kind]}`;
+  const {date} = button.dataset;
+  $('completion-history-scope').textContent = `${CompletionTools.displayDate(date)} · H파일 / 철근망`;
   const list = $('completion-history-events');
   const status = $('completion-history-status');
   list.replaceChildren();
@@ -686,17 +679,17 @@ async function showCompletionHistory(button, {pin = false, focus = false} = {}) 
   positionCompletionHistory(button);
   if (focus) historyPopup.focus();
   try {
-    const {history} = await api('/api/completion-history?' + new URLSearchParams({date, kind}));
+    const {history} = await api('/api/completion-history?' + new URLSearchParams({date}));
     if (activeHistory !== selection) return;
     status.textContent = history.length ? '' : '표시할 이력이 없습니다.';
-    for (const {action, name, savedAt, changes} of history) {
+    for (const {name, savedAt, changes} of history) {
       const item = document.createElement('li');
       const heading = document.createElement('div');
       const author = document.createElement('strong');
-      author.textContent = `${historyActions[action]} · ${name}`;
+      author.textContent = name;
       heading.append(author, historyTimestamp(savedAt));
       const detail = document.createElement('p');
-      detail.textContent = changes.map(change => historyDescription(action, change)).join(', ');
+      detail.textContent = CompletionTools.historyLines(date, changes).join('\n');
       item.append(heading, detail);
       list.append(item);
     }
@@ -706,12 +699,11 @@ async function showCompletionHistory(button, {pin = false, focus = false} = {}) 
   }
   positionCompletionHistory(button);
 }
-function historyButton(date, kind) {
+function historyButton(date) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'history-trigger';
   button.dataset.date = date;
-  button.dataset.kind = kind;
   button.setAttribute('aria-controls', historyPopup.id);
   button.setAttribute('aria-expanded', 'false');
   updateHistoryButton(button);
@@ -750,7 +742,7 @@ function renderHistory() {
         const day = document.createElement('th');
         day.scope = 'rowgroup';
         day.rowSpan = categories.length;
-        day.textContent = date;
+        day.textContent = CompletionTools.displayDate(date);
         row.append(day);
       }
       const label = historyLabels[kind];
@@ -760,7 +752,11 @@ function renderHistory() {
       numbers.append(...ids.map(id => recordHoleButton(id, label)));
       row.insertCell().append(numbers);
       row.insertCell().textContent = `${ids.length}개`;
-      row.insertCell().append(historyButton(date, kind));
+      if (index === 0) {
+        const historyCell = row.insertCell();
+        historyCell.rowSpan = categories.length;
+        historyCell.append(historyButton(date));
+      }
     }
   }
   const remaining = groups.length - historyLimit;

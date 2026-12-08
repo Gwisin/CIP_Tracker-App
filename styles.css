@@ -415,7 +415,7 @@ body:has(#record-manager:not([hidden])) > main {
 #record-message:empty { display: none; }
 .history-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .history-table { min-width: 590px; }
-.history-table .history-date { width: 125px; }
+.history-table .history-date { width: 155px; }
 .history-table .history-kind { width: 80px; }
 .history-table .history-count { width: 58px; }
 .history-table .history-latest { width: 195px; }
@@ -428,7 +428,7 @@ body:has(#record-manager:not([hidden])) > main {
 .history-trigger time, #completion-history time { color: var(--muted); font-size: 12px; font-weight: 400; white-space: nowrap; }
 #completion-history { position: fixed; z-index: 11; width: min(310px, calc(100vw - 16px)); max-height: min(340px, calc(100dvh - 16px)); overflow: auto; overscroll-behavior: contain; padding: 12px 14px; border: 1px solid #afc8cd; border-radius: 8px; background: #fff; box-shadow: 0 8px 24px #17394424; }
 #completion-history h2 { font-size: 14px; }
-#completion-history p { font-size: 12px; overflow-wrap: anywhere; }
+#completion-history p { font-size: 12px; overflow-wrap: anywhere; white-space: pre-line; }
 #completion-history ul { margin: 6px 0 0; padding: 0; list-style: none; }
 #completion-history li { padding: 7px 0; border-top: 1px solid #e6edf1; }
 #completion-history li:last-child { padding-bottom: 0; }

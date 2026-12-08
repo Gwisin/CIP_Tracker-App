@@ -22,6 +22,19 @@ const rigRanges = [
 ];
 
 const CompletionTools = {
+  displayDate(date) {
+    if (!isCompletionDate(date)) return date;
+    return `${date}(${'일월화수목금토'[new Date(date + 'T00:00:00Z').getUTCDay()]})`;
+  },
+  historyLines(date, changes) {
+    const input = new Set(), deleted = new Set();
+    for (const change of changes) {
+      if (change.afterDate === date) input.add(change.id);
+      else if (change.beforeDate === date) deleted.add(change.id);
+    }
+    return [[input, '입력'], [deleted, '삭제']].filter(([ids]) => ids.size)
+      .map(([ids, label]) => `${[...ids].sort((a, b) => a.localeCompare(b, 'en', {numeric:true})).join(', ')} ${label}`);
+  },
   assignRigs(holes) {
     const byHole = new Map();
     const planned = rigRanges.map(() => ({h: 0, cip: 0}));
