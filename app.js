@@ -1294,7 +1294,9 @@ async function load() {
     $('account-company').title = company;
     $('profile-name').textContent = displayName;
     $('profile-company').textContent = company;
-    $('profile-role').textContent = roleName[user.role];
+    const profileRole = $('profile-role');
+    profileRole.textContent = roleName[user.role];
+    profileRole.closest('div').hidden = user.role === 'admin';
     if (user.role === 'pending') {
       if (user.needsRegistration) {
         document.body.classList.remove('login-open');
