@@ -415,10 +415,27 @@ body:has(#record-manager:not([hidden])) > main {
 :is(#new-record, #edit-records) { font-size: var(--app-text-small, 12px); }
 #record-message:empty { display: none; }
 .history-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-.history-card { padding: 14px 0; border-bottom: 1px solid var(--line); }
-.history-card:first-child { padding-top: 0; }
-.history-card h3 { margin: 0 0 10px; font-variant-numeric: tabular-nums; }
-.history-card p { font-size: 12px; margin: 10px 0 5px; }
+.history-table { min-width: 590px; }
+.history-table .history-date { width: 125px; }
+.history-table .history-kind { width: 80px; }
+.history-table .history-count { width: 58px; }
+.history-table .history-latest { width: 195px; }
+.history-table tbody th { background: #f7fafb; color: var(--ink); border-bottom: 1px solid #e6edf1; }
+.history-table tbody :is(th, td) { vertical-align: middle; }
+.history-table tbody + tbody tr:first-child > * { border-top: 1px solid var(--line); }
+.history-trigger { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-height: 30px; padding: 4px 6px; border-color: transparent; text-align: left; white-space: normal; }
+.history-trigger[aria-expanded=true] { background: var(--soft); border-color: #a5c6c8; }
+.history-trigger strong { overflow-wrap: anywhere; }
+.history-trigger time, #completion-history time { color: var(--muted); font-size: 12px; font-weight: 400; white-space: nowrap; }
+#completion-history { position: fixed; z-index: 11; width: min(310px, calc(100vw - 16px)); max-height: min(340px, calc(100dvh - 16px)); overflow: auto; overscroll-behavior: contain; padding: 12px 14px; border: 1px solid #afc8cd; border-radius: 8px; background: #fff; box-shadow: 0 8px 24px #17394424; }
+#completion-history h2 { font-size: 14px; }
+#completion-history p { font-size: 12px; overflow-wrap: anywhere; }
+#completion-history ul { margin: 6px 0 0; padding: 0; list-style: none; }
+#completion-history li { padding: 7px 0; border-top: 1px solid #e6edf1; }
+#completion-history li:last-child { padding-bottom: 0; }
+#completion-history li div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; font-size: 13px; }
+#completion-history li strong { overflow-wrap: anywhere; }
+#completion-history-status:empty { display: none; }
 #history-more { width: 100%; color: var(--teal); }
 button.header-action[aria-current="page"] { background: var(--soft); padding-inline: 5px; }
 .progress-panel { min-width: 0; padding: 14px; }
