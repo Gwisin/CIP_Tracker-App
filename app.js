@@ -1155,10 +1155,10 @@ async function loadUsers() {
       role.setAttribute('aria-label',`${account.email} 권한`);
       const awaitingApproval = account.role === 'pending';
       if (awaitingApproval) {
-        role.add(new Option('승인 대기 · 권한 선택', 'pending', true, true));
+        role.add(new Option('대기', 'pending', true, true));
       }
-      for (const value of ['viewer', 'editor', 'revoked']) {
-        role.add(new Option(roleName[value], value, value === account.role, value === account.role));
+      for (const [value, label] of [['viewer', 'View'], ['editor', 'Edit'], ['revoked', 'Block']]) {
+        role.add(new Option(label, value, value === account.role, value === account.role));
       }
       row.insertCell().append(role);
       const apply=document.createElement('button');
@@ -1194,7 +1194,7 @@ async function loadUsers() {
       const edit = document.createElement('button');
       edit.type = 'button';
       edit.className = 'header-action';
-      edit.textContent = '정보 수정';
+      edit.textContent = '수정';
       edit.setAttribute('aria-label', `${account.email} 신청자 정보 수정`);
       edit.onclick = () => openApplicantEditor(account, profile);
       const actions = document.createElement('div');
