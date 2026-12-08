@@ -214,7 +214,11 @@ td { padding: 8px 9px; border-bottom: 1px solid #e6edf1; vertical-align: top; fo
 #refresh-users { font-size: inherit; }
 .approvals :is(th, td) { border-inline: 0; }
 .approvals td:first-child { overflow-wrap: anywhere; }
-.approvals th:last-child { width: 90px; }
+.approvals :is(th, td):nth-child(n + 2) { padding-inline: 5px; }
+.approvals th:nth-child(2) { width: 86px; }
+.approvals th:last-child { width: 50px; }
+.approvals select { padding-inline: 5px; }
+.approval-actions button { max-width: 100%; white-space: normal; text-align: left; }
 .approvals .message { margin-top: 14px; }
 .approval-actions { display: grid; justify-items: start; }
 .applicant-edit fieldset { display: grid; gap: 12px; margin-top: 14px; }
@@ -378,7 +382,6 @@ dialog .action-row { justify-content: flex-end; }
   input, select, textarea { font-size: 16px; }
   .record-hole { min-height: 32px; }
   .action-row { align-items: flex-start; }
-  .approvals table { min-width: 320px; }
 }
 @media (pointer: coarse) {
   button, #close-hole-popup, .record-hole { min-height: 44px; }
