@@ -351,11 +351,6 @@ dialog .action-row { justify-content: flex-end; }
   main { padding: 22px 18px 30px; }
 }
 @media (max-width: 700px) {
-  .mast { padding-inline: 8px; gap: 5px; }
-  .brand { font-size: 13px; }
-  .account { gap: 5px; }
-  .account-identity { padding-right: 5px; font-size: 11px; }
-  .account .header-action { gap: 2px; font-size: 11px; }
   main { padding: 18px 10px 24px; }
   .heading { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 16px; }
   .drawing-toolbar { padding: 14px 12px; }
@@ -390,7 +385,11 @@ dialog .action-row { justify-content: flex-end; }
   .map-navigation button { min-width: 40px; }
 }
 @media (max-width: 700px) and (orientation: portrait) {
-  .brand-suffix { display: none; }
+  .brand-prefix { display: none; }
+}
+@media (max-width: 420px) and (orientation: portrait) {
+  .mast { padding-inline: 8px; flex-wrap: wrap; }
+  .account { max-width: 100%; margin-inline-start: auto; }
 }
 @media (max-width: 420px) and (orientation: landscape) {
   .mast { flex-wrap: wrap; }
