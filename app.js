@@ -275,6 +275,53 @@ function selectHole(id, {zoom = false, trigger = map} = {}) {
   render();
   $('close-hole-popup').focus({preventScroll:true});
 }
+const strengthBadgeWidth = 40;
+const strengthColors = {30:{line:'#782ba5', fill:'#f6edf9'},35:{line:'#0068af', fill:'#e9f5ff'}};
+const strengthBoundaries = [
+  {before:'5-1', after:'5-2', beforeStrength:35, afterStrength:30},
+  {before:'172-1', after:'173', beforeStrength:30, afterStrength:35},
+  {before:'221', after:'221-1', beforeStrength:35, afterStrength:30},
+  {before:'317-1', after:'317-2', beforeStrength:30, afterStrength:35}
+];
+function strengthBadge(layer, x, y, strength) {
+  const color = strengthColors[strength];
+  draw(layer,'rect',{x:x-strengthBadgeWidth/2,y:y-7.5,width:strengthBadgeWidth,height:15,rx:4,fill:color.fill,stroke:color.line,'stroke-width':.9});
+  draw(layer,'text',{x,y:y+3.8,'text-anchor':'middle','font-size':11,'font-weight':680,fill:color.line},strength+'MPa');
+}
+function drawStrengthOverlay(scene, zoomPercent, size) {
+  if (zoomPercent < 500 || !holes.length) return;
+  const layer = draw(scene,'g',{'data-strength-view':'detail','pointer-events':'none','aria-hidden':'true'});
+  for (const boundarySpec of strengthBoundaries) {
+    const before = byId.get(boundarySpec.before);
+    const after = byId.get(boundarySpec.after);
+    if (!before || !after) continue;
+    const middle = {x:(before.x+after.x)/2,y:(before.y+after.y)/2};
+    const mid = project(middle);
+    if (mid.x < 0 || mid.x > viewport.width || mid.y < 0 || mid.y > viewport.height) continue;
+    const step = Math.hypot(after.x-before.x,after.y-before.y);
+    const tx = (after.x-before.x)/step;
+    const ty = (after.y-before.y)/step;
+    const outward = tx*(after.ny+before.ny) - ty*(after.nx+before.nx);
+    const direction = outward > 0 ? 1 : -1;
+    const nx = -ty*direction, ny = tx*direction;
+    const gap = size+30;
+    const x = mid.x-nx*gap, y = mid.y-ny*gap;
+    const boundary = draw(layer,'g',{'data-strength-boundary':before.id+'/'+after.id});
+    draw(boundary,'line',{x1:mid.x+nx*8,y1:mid.y+ny*8,x2:x-nx*17,y2:y-ny*17,
+      stroke:'#385363','stroke-width':1.2,'stroke-dasharray':'4 3'});
+    const sides = [[-1,boundarySpec.beforeStrength],[1,boundarySpec.afterStrength]];
+    for (const [sign,strength] of sides) {
+      const dx=tx*sign, dy=ty*sign;
+      const color = strengthColors[strength].line;
+      const tipX=x+dx*26, tipY=y+dy*26;
+      draw(boundary,'line',{x1:x+dx*2,y1:y+dy*2,x2:tipX,y2:tipY,stroke:color,'stroke-width':1.2});
+      draw(boundary,'polyline',{points:`${tipX-dx*5-dy*3},${tipY-dy*5+dx*3} ${tipX},${tipY} ${tipX-dx*5+dy*3},${tipY-dy*5-dx*3}`,fill:'none',stroke:color,'stroke-width':1.2});
+      const textOffset = 33 + strengthBadgeWidth/2*Math.abs(tx);
+      strengthBadge(boundary,x+dx*textOffset,y+dy*textOffset,strength);
+    }
+  }
+}
+
 function render() {
   const {width,height} = map.getBoundingClientRect();
   if (!width || !height) return;
@@ -364,6 +411,7 @@ function render() {
       break;
     }
   }
+  drawStrengthOverlay(scene, zoomPercent, size);
   map.replaceChildren(scene);
   const choice = byId.get(state.selected);
   $('selection').classList.toggle('visible',Boolean(choice));
