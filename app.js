@@ -308,7 +308,7 @@ function drawStrengthOverlay(scene, zoomPercent, size) {
     const x = mid.x-nx*gap, y = mid.y-ny*gap;
     const boundary = draw(layer,'g',{'data-strength-boundary':before.id+'/'+after.id});
     draw(boundary,'line',{x1:mid.x+nx*8,y1:mid.y+ny*8,x2:x-nx*17,y2:y-ny*17,
-      stroke:'#385363','stroke-width':1.2,'stroke-dasharray':'4 3'});
+      stroke:'var(--guide)','stroke-width':1.2,'stroke-dasharray':'4 3'});
     const sides = [[-1,boundarySpec.beforeStrength],[1,boundarySpec.afterStrength]];
     for (const [sign,strength] of sides) {
       const dx=tx*sign, dy=ty*sign;
@@ -352,7 +352,7 @@ function render() {
       return {...hole, firstHole, hFile, showLabel, showDate};
     });
   const points = coordinates.map(h => `${h.x},${h.y}`).join(' ');
-  draw(scene,'polygon',{points,fill:'none',stroke:'#c6d5d5','stroke-width':1.5,'stroke-linejoin':'round'});
+  draw(scene,'polygon',{points,fill:'none',stroke:'var(--outline)','stroke-width':1.5,'stroke-linejoin':'round'});
   const completionOrder = hole => hole.date === selectedDate ? 2 : Number(Boolean(hole.date));
   // Draw selected-day completions above nearby holes at overview scale.
   const ordered = [...visible].sort((a, b) => completionOrder(a) - completionOrder(b));
@@ -363,8 +363,8 @@ function render() {
     const cipCompletion = done && !hFile;
     const completionClass = cipCompletion ? 'cip-completion' : '';
     const outline = selected ? 1.75 : done ? (cipCompletion && !detail ? .7 : 1.1) : detail ? (hFile ? 1.2 : .8) : .55;
-    const fill = done ? 'var(--done-fill)' : hFile ? 'var(--h-fill)' : '#fdfefe';
-    const stroke = selected ? 'var(--teal)' : done ? 'var(--done-edge)' : hFile ? 'var(--h-edge)' : '#698589';
+    const fill = done ? 'var(--done-fill)' : hFile ? 'var(--h-fill)' : 'var(--hole-fill)';
+    const stroke = selected ? 'var(--teal)' : done ? 'var(--done-edge)' : hFile ? 'var(--h-edge)' : 'var(--hole-edge)';
     if (selected) draw(scene, 'circle', {cx:hole.x, cy:hole.y, r:size+5, fill:'none', stroke:'var(--teal)', 'stroke-width':2, 'pointer-events':'none'});
     const node = draw(scene,'circle',{cx:hole.x,cy:hole.y,r:size*.95,fill,stroke,'stroke-width':outline,class:completionClass,'data-hole':hole.id,opacity:done||selected||detail?1:.55});
     if (showLabel) {
@@ -403,11 +403,11 @@ function render() {
       occupied.push({left,top,w:boxWidth});
       const labelLayer = showDate && !hFile
         ? draw(scene, 'g', {class:'cip-completion'}) : scene;
-      const color = showDate ? 'var(--done-edge)' : '#698589';
+      const color = showDate ? 'var(--done-edge)' : 'var(--hole-edge)';
       const start = size * .93 * Math.sign(offset);
       draw(labelLayer,'line',{x1:hole.x+hole.nx*start,y1:hole.y+hole.ny*start,x2:x,y2:y,stroke:color,'stroke-width':1,'pointer-events':'none'});
-      draw(labelLayer,'rect',{x:left,y:top,width:boxWidth,height:16,rx:3,fill:showDate?'var(--done-label-fill)':'#eef5f4',stroke:color,'stroke-width':.65,'pointer-events':'none'});
-      draw(labelLayer,'text',{x,y:y+4,'text-anchor':'middle','font-size':11,'font-weight':650,fill:showDate?'var(--done-label-ink)':'#315456','pointer-events':'none','data-label-for':hole.id},label);
+      draw(labelLayer,'rect',{x:left,y:top,width:boxWidth,height:16,rx:3,fill:showDate?'var(--done-label-fill)':'var(--label-fill)',stroke:color,'stroke-width':.65,'pointer-events':'none'});
+      draw(labelLayer,'text',{x,y:y+4,'text-anchor':'middle','font-size':11,'font-weight':650,fill:showDate?'var(--done-label-ink)':'var(--label-ink)','pointer-events':'none','data-label-for':hole.id},label);
       break;
     }
   }
@@ -1074,11 +1074,8 @@ for (const [view, menu] of Object.entries(mainViews)) {
     window.scrollTo(0, 0);
   };
 }
-$('view-records').onclick = () => {
-  showMainView('record-manager');
-  window.scrollTo(0, 0);
-  $('history-title').focus({preventScroll:true});
-};
+// 본문의 '기록관리' 버튼: 화면 전환 뒤 제목으로 초점을 옮겨 읽기 위치를 알린다.
+$('records-menu').addEventListener('click', () => $('history-title').focus({preventScroll:true}));
 const applicantDialog = $('applicant-edit');
 const applicantForm = $('applicant-edit-form');
 const applicantFields = $('applicant-edit-fields');
