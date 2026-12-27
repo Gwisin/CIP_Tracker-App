@@ -654,15 +654,25 @@ function updateHistoryButton(button) {
   const latest = historyLatest.get(date);
   button.replaceChildren();
   button.setAttribute('aria-label', `${CompletionTools.displayDate(date)} 이력`);
+  const compact = button.classList.contains('history-card-audit');
+  const metadata = compact ? document.createElement('span') : button;
+  if (compact) metadata.className = 'history-card-audit-meta';
   if (!latest) {
-    button.textContent = '—';
-    return;
+    metadata.textContent = '—';
+  } else {
+    const name = document.createElement('strong');
+    name.textContent = latest.name;
+    const time = historyTimestamp(latest.savedAt);
+    button.setAttribute('aria-label', `${CompletionTools.displayDate(date)} 이력, ${latest.name}, ${time.textContent}`);
+    metadata.append(name, time);
   }
-  const name = document.createElement('strong');
-  name.textContent = latest.name;
-  const time = historyTimestamp(latest.savedAt);
-  button.setAttribute('aria-label', `${CompletionTools.displayDate(date)} 이력, ${latest.name}, ${time.textContent}`);
-  button.append(name, time);
+  if (compact) {
+    const action = document.createElement('span');
+    action.className = 'history-card-audit-action';
+    action.textContent = '이력 보기 ›';
+    action.setAttribute('aria-hidden', 'true');
+    button.append(metadata, action);
+  }
 }
 async function refreshHistoryLatest() {
   const request = ++historyRequest;
@@ -746,10 +756,10 @@ async function showCompletionHistory(button, {pin = false, focus = false} = {}) 
   }
   positionCompletionHistory(button);
 }
-function historyButton(date) {
+function historyButton(date, {compact = false} = {}) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'history-trigger';
+  button.className = compact ? 'history-trigger history-card-audit' : 'history-trigger';
   button.dataset.date = date;
   button.setAttribute('aria-controls', historyPopup.id);
   button.setAttribute('aria-expanded', 'false');
@@ -769,8 +779,61 @@ document.addEventListener('pointerdown', event => {
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && activeHistory) closeCompletionHistory(historyPopup.contains(document.activeElement));
 });
-$('history-list').addEventListener('scroll', () => closeCompletionHistory());
+const historyPanel = $('record-manager');
+const historyList = $('history-list');
+const historyCards = $('history-cards');
+historyList.addEventListener('scroll', () => closeCompletionHistory());
+window.addEventListener('scroll', () => {
+  if (historyPanel.classList.contains('history-compact')) closeCompletionHistory();
+});
 window.addEventListener('resize', () => closeCompletionHistory());
+// Use the record panel's available content width, not device type or orientation.
+new ResizeObserver(([entry]) => {
+  const width = entry.contentRect.width;
+  if (!width) return; // The record manager is hidden on the other views.
+  const compact = width < 800;
+  if (compact !== historyPanel.classList.contains('history-compact')) closeCompletionHistory();
+  historyPanel.classList.toggle('history-compact', compact);
+  historyList.tabIndex = compact ? -1 : 0;
+}).observe(historyPanel);
+
+function historyNumbers(ids, label) {
+  const numbers = document.createElement('div');
+  numbers.className = 'record-holes';
+  numbers.append(...ids.map(id => recordHoleButton(id, label)));
+  return numbers;
+}
+
+function historyCard(date, categories) {
+  const card = document.createElement('article');
+  card.className = 'history-card';
+  const heading = document.createElement('header');
+  heading.className = 'history-card-header';
+  const dateTitle = document.createElement('h3');
+  dateTitle.textContent = CompletionTools.displayDate(date);
+  dateTitle.tabIndex = -1;
+  const total = document.createElement('strong');
+  total.className = 'history-card-total';
+  total.textContent = `총 ${categories.reduce((sum, [, ids]) => sum + ids.length, 0)}개`;
+  heading.append(dateTitle, total);
+  card.append(heading);
+  const content = document.createElement('div');
+  content.className = 'history-card-body';
+  for (const [kind, ids] of categories) {
+    const label = historyLabels[kind];
+    const category = document.createElement('section');
+    category.className = `history-card-category history-card-${kind}`;
+    const title = document.createElement('h4');
+    title.textContent = label;
+    const count = document.createElement('span');
+    count.textContent = `${ids.length}개`;
+    title.append(count);
+    category.append(title, historyNumbers(ids, label));
+    content.append(category);
+  }
+  card.append(content, historyButton(date, {compact:true}));
+  return card;
+}
 
 function renderHistory() {
   closeCompletionHistory();
@@ -778,10 +841,13 @@ function renderHistory() {
   $('history-count').textContent = `${groups.length}일 · ${Object.keys(records).length}개 홀`;
   const table = $('history-table');
   for (const body of [...table.tBodies]) body.remove();
+  historyCards.replaceChildren();
   table.hidden = !groups.length;
+  historyCards.hidden = !groups.length;
   $('history-empty').hidden = Boolean(groups.length);
   for (const {date, h, cip} of groups.slice(0, historyLimit)) {
     const categories = [['h', h], ['cip', cip]].filter(([, ids]) => ids.length);
+    historyCards.append(historyCard(date, categories));
     const body = table.createTBody();
     for (const [index, [kind, ids]] of categories.entries()) {
       const row = body.insertRow();
@@ -795,10 +861,7 @@ function renderHistory() {
       const label = historyLabels[kind];
       row.insertCell().textContent = label;
       row.insertCell().textContent = `${ids.length}개`;
-      const numbers = document.createElement('div');
-      numbers.className = 'record-holes';
-      numbers.append(...ids.map(id => recordHoleButton(id, label)));
-      row.insertCell().append(numbers);
+      row.insertCell().append(historyNumbers(ids, label));
       if (index === 0) {
         const historyCell = row.insertCell();
         historyCell.rowSpan = categories.length;
@@ -811,12 +874,21 @@ function renderHistory() {
   $('history-more').textContent = `더보기 · ${Math.max(0, remaining)}일 남음`;
 }
 $('history-more').onclick = () => {
-  const list = $('history-list');
-  const top = list.scrollTop;
+  const top = historyList.scrollTop;
+  const previousLimit = historyLimit;
   historyLimit += 8;
   renderHistory();
-  list.scrollTop = top;
-  list.scrollBy({top:240, behavior:'smooth'});
+  if (historyPanel.classList.contains('history-compact')) {
+    // Keep the next date in view when the button moves down the page.
+    const nextCard = historyCards.children[previousLimit];
+    if (nextCard) {
+      nextCard.querySelector('h3').focus({preventScroll:true});
+      nextCard.scrollIntoView({block:'start', behavior:'auto'});
+    }
+  } else {
+    historyList.scrollTop = top;
+    historyList.scrollBy({top:240, behavior:'smooth'});
+  }
 };
 function openEntryDialog(focusTarget) {
   closeCompletionHistory();
