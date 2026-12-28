@@ -19,12 +19,13 @@ let popupTrigger = map;
 const mainViews = {
   tracker: 'tracker-menu',
   'record-manager': 'records-menu',
+  forecast: 'forecast-menu',
   mypage: 'mypage-menu',
 };
 let mainView = 'tracker';
 let mainNavigationReady = false;
 let pendingHomeAction = null;
-const mainViewHashes = {tracker:'', 'record-manager':'#view-records', mypage:'#view-mypage'};
+const mainViewHashes = {tracker:'', 'record-manager':'#view-records', mypage:'#view-mypage', forecast:'#view-forecast'};
 const overview = {zoom:1, x:353.5, y:398.5, selected:null};
 const state = {...overview};
 const dayInMilliseconds = 86400000;
@@ -1140,6 +1141,7 @@ function showMainView(view) {
   }
   if (view === 'tracker') render();
   if (view === 'record-manager') refreshHistoryLatest();
+  if (view === 'forecast') ForecastView.refresh(api);
   if (view === 'mypage' && user.role === 'admin') loadUsers();
 }
 // Use distinct fragment URLs and native hash navigation from the home view.
@@ -1193,6 +1195,8 @@ for (const [view, menu] of Object.entries(mainViews)) {
 }
 // 본문의 '기록관리' 버튼: 화면 전환 뒤 제목으로 초점을 옮겨 읽기 위치를 알린다.
 $('records-menu').addEventListener('click', () => $('history-title').focus({preventScroll:true}));
+$('forecast-menu').addEventListener('click', () => $('forecast-title').focus({preventScroll:true}));
+$('forecast-home').onclick = () => navigateMainView('tracker');
 const applicantDialog = $('applicant-edit');
 const applicantForm = $('applicant-edit-form');
 const applicantFields = $('applicant-edit-fields');
