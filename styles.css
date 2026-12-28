@@ -600,3 +600,87 @@ html[data-theme="dark"] .registration-account { background: #1b262d; }
 /* 구글 로그인 버튼은 구글 규정 색을 유지한다. */
 html[data-theme="dark"] .signin { background: #fff; color: #3c4043; border-color: #dadce0; }
 html[data-theme="dark"] .signin:hover { background: #f8faff; }
+
+/* Weekly forecast follows the existing app palette and theme. */
+.tracker-title-row { display:flex; align-items:center; gap:10px; min-width:0; flex-shrink:0; }
+.tracker-title-row h1 { white-space:nowrap; }
+#forecast-menu { min-height:32px; padding:4px 10px; color:var(--teal); border-color:var(--line); background:var(--soft); font-size:13px; }
+#forecast { max-width:1260px; margin:auto; }
+#forecast h1 { font-size:24px; }
+#forecast h2 { font-size:18px; }
+.forecast-title-row,.forecast-weekbar,.forecast-card-heading,.forecast-progress-heading,.forecast-progress-count,.forecast-weekly { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.forecast-title-row { margin-bottom:16px; }
+.forecast-subtitle { font-size:12px; color:var(--muted); margin-top:4px; }
+.forecast-weekbar { padding:10px 14px; }
+.forecast-weeknav { display:flex; align-items:center; gap:7px; min-width:0; }
+.forecast-weeknav select { width:auto; min-width:0; font-weight:650; }
+.forecast-weeknav button { min-width:38px; font-size:21px; line-height:1; padding:4px; }
+#forecast-latest { color:var(--teal); font-size:12px; flex-shrink:0; }
+.forecast-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,390px); gap:16px; align-items:start; }
+.forecast-summary { min-width:0; }
+.forecast-card { padding:20px; border-top:4px solid var(--teal); }
+.forecast-card-heading { align-items:flex-start; }
+.forecast-card-heading h2 { font-size:16px !important; }
+.forecast-delta { color:var(--muted); font-size:12px; white-space:nowrap; background:var(--soft); padding:4px 8px; border-radius:5px; }
+.forecast-date { color:var(--teal); font-size:clamp(27px,4vw,40px); letter-spacing:-.04em; font-weight:750; line-height:1.25; margin:9px 0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.forecast-progress-heading { border-top:1px solid var(--line); padding-top:15px; margin-top:20px; }
+#forecast-percent { font-size:23px; color:var(--teal); }
+#forecast-progress { display:block; width:100%; height:10px; appearance:none; border:0; border-radius:999px; margin:10px 0; background:var(--line); color:var(--teal); }
+#forecast-progress::-webkit-progress-bar { background:var(--line); border-radius:999px; }
+#forecast-progress::-webkit-progress-value { background:var(--teal); border-radius:999px; }
+#forecast-progress::-moz-progress-bar { background:var(--teal); border-radius:999px; }
+.forecast-progress-count { font-size:13px; color:var(--muted); flex-wrap:wrap; }
+.forecast-progress-count strong { color:var(--ink); }
+.forecast-weekly { margin-top:13px; padding:10px 12px; border-radius:5px; background:var(--soft); font-size:13px; flex-wrap:wrap; }
+.forecast-weekly span:last-child { color:var(--muted); }
+.forecast-weekly strong { color:var(--teal); }
+.forecast-revision { margin-top:15px; padding:12px; border:1px solid var(--line); border-radius:5px; }
+.forecast-revision strong { color:var(--teal); font-size:18px; }
+.forecast-revision p { color:var(--muted); font-size:12px; }
+.forecast-scenarios { padding:18px; }
+.forecast-scenario-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--line); border-radius:6px; overflow:hidden; margin-top:13px; }
+.forecast-scenario-grid > div { padding:12px 5px; text-align:center; min-width:0; }
+.forecast-scenario-grid > div+div { border-left:1px solid var(--line); }
+.forecast-scenario-grid span,.forecast-scenario-grid small { color:var(--muted); display:block; font-size:12px; }
+.forecast-scenario-grid strong { display:block; font-size:clamp(13px,1.6vw,18px); margin:5px 0; letter-spacing:-.025em; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.forecast-baseline { background:var(--soft); }
+.forecast-baseline strong { color:var(--teal); }
+.forecast-history { overflow:hidden; }
+.forecast-history-heading { padding:16px; }
+.forecast-history-table { width:100%; table-layout:fixed; }
+.forecast-history-table th,.forecast-history-table td { text-align:right; vertical-align:middle; padding:10px 8px; font-size:13px; font-variant-numeric:tabular-nums; }
+.forecast-history-table th:first-child,.forecast-history-table td:first-child { text-align:left; width:36%; padding-left:12px; }
+.forecast-history-table th:nth-child(2) { width:25%; }
+.forecast-history-table th:last-child,.forecast-history-table td:last-child { padding-right:12px; }
+.forecast-history-table tr.forecast-selected { background:var(--soft); }
+.forecast-history-button { color:var(--ink); background:transparent!important; border:0; min-height:32px; padding:0; font-size:13px; white-space:normal; text-align:left; }
+.forecast-selected .forecast-history-button { color:var(--teal); font-weight:750; }
+.forecast-small { display:block; font-size:11px; margin-top:2px; color:var(--muted); }
+.forecast-delta.earlier,.forecast-small.earlier { color:var(--teal); }
+.forecast-delta.later,.forecast-small.later { color:#a25c35; }
+html[data-theme="dark"] .forecast-delta.later,html[data-theme="dark"] .forecast-small.later { color:#f0b182; }
+html[data-theme="dark"] #forecast-menu { background:var(--soft); color:var(--teal); }
+.forecast-method { padding:0 18px; }
+.forecast-method summary { cursor:pointer; font-weight:650; padding:13px 0; }
+.forecast-method ul { color:var(--muted); margin:0; padding:0 0 16px 20px; font-size:12px; line-height:1.7; }
+#forecast-status:not(:empty) { margin-bottom:12px; }
+@media(max-width:850px) {
+  .forecast-layout { grid-template-columns:1fr; gap:0; }
+}
+@media(max-width:700px) {
+  .tracker-title-row { gap:7px; }
+  .tracker-title-row h1 { font-size:clamp(20px,5.8vw,24px)!important; }
+  #forecast-menu { font-size:12px; padding:4px 8px; }
+  .forecast-title-row { margin-bottom:12px; }
+  .forecast-title-row button { min-height:34px; padding:5px 8px; font-size:12px; }
+  .forecast-weekbar { padding:9px; gap:8px; flex-wrap:wrap; }
+  .forecast-weeknav { flex:1; }
+  .forecast-weeknav select { width:100%; font-size:13px; }
+  .forecast-weeknav button { min-width:32px; }
+  .forecast-card,.forecast-scenarios { padding:15px; }
+  .forecast-card-heading { gap:6px; flex-wrap:wrap; }
+  .forecast-scenario-grid strong { font-size:clamp(12px,3.8vw,17px); }
+  .forecast-history-table th,.forecast-history-table td { font-size:12px; }
+  .forecast-history-button { font-size:12px; }
+  .forecast-delta { font-size:11px; }
+}
