@@ -24,6 +24,7 @@ const mainViews = {
 let mainView = 'tracker';
 let mainNavigationReady = false;
 let pendingHomeAction = null;
+const mainViewHashes = {tracker:'', 'record-manager':'#view-records', mypage:'#view-mypage'};
 const overview = {zoom:1, x:353.5, y:398.5, selected:null};
 const state = {...overview};
 const dayInMilliseconds = 86400000;
@@ -1141,36 +1142,41 @@ function showMainView(view) {
   if (view === 'record-manager') refreshHistoryLatest();
   if (view === 'mypage' && user.role === 'admin') loadUsers();
 }
-// Keep exactly one in-app history entry above the tracker home.
-function historyMainView(state) {
-  return Object.hasOwn(mainViews, state?.cipMainView) ? state.cipMainView : 'tracker';
+// Use distinct fragment URLs and native hash navigation from the home view.
+// A genuine same-document navigation gives Safari a visible Back entry.
+function urlMainView() {
+  return Object.keys(mainViewHashes).find(view => mainViewHashes[view] === location.hash) || 'tracker';
 }
 function initializeMainNavigation() {
-  const view = historyMainView(history.state);
   history.scrollRestoration = 'manual';
-  history.replaceState({...history.state, cipMainView:view}, '');
   mainNavigationReady = true;
-  showMainView(view);
+  showMainView(urlMainView());
 }
 function navigateMainView(view, afterNavigate = () => window.scrollTo(0, 0)) {
   if (!mainNavigationReady || pendingHomeAction) return;
-  const previous = historyMainView(history.state);
+  const previous = urlMainView();
   if (view === 'tracker' && previous !== 'tracker') {
-    pendingHomeAction = afterNavigate;
-    history.back();
-    return;
-  }
-  if (view !== previous) {
-    const next = {...history.state, cipMainView:view};
-    if (previous === 'tracker') history.pushState(next, '');
-    else history.replaceState(next, '');
+    if (history.state?.cipHomeEntry === true) {
+      pendingHomeAction = afterNavigate;
+      history.back();
+      return;
+    }
+    // A directly opened bookmark has no known in-app home entry to traverse.
+    history.replaceState({...history.state, cipHomeEntry:false}, '', location.pathname + location.search);
+  } else if (view !== previous) {
+    if (previous === 'tracker') {
+      location.hash = mainViewHashes[view];
+      history.replaceState({...history.state, cipHomeEntry:true}, '');
+    } else {
+      history.replaceState(history.state, '', mainViewHashes[view]);
+    }
   }
   showMainView(view);
   afterNavigate();
 }
-window.addEventListener('popstate', event => {
+window.addEventListener('hashchange', () => {
   if (!mainNavigationReady) return;
-  const view = historyMainView(event.state);
+  const view = urlMainView();
   const afterNavigate = pendingHomeAction;
   pendingHomeAction = null;
   if (view !== mainView) {
@@ -1178,9 +1184,9 @@ window.addEventListener('popstate', event => {
     if ($('entries').open && !saving) closeEntryDialog();
     if (applicantDialog.open && !applicantFields.disabled) applicantDialog.close();
     showMainView(view);
+    if (!afterNavigate) window.scrollTo(0, 0);
   }
   if (afterNavigate && view === 'tracker') afterNavigate();
-  else window.scrollTo(0, 0);
 });
 for (const [view, menu] of Object.entries(mainViews)) {
   $(menu).onclick = () => navigateMainView(view);
