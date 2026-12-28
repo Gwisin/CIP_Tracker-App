@@ -191,7 +191,7 @@
   </section>
   <section id="forecast" aria-labelledby="forecast-title" hidden>
     <div class="forecast-title-row">
-      <div><h1 id="forecast-title" tabindex="-1">공정전망</h1><p class="forecast-subtitle">매주 일요일 기준 · 타설 실적 기반</p></div>
+      <div><h1 id="forecast-title" tabindex="-1">공정전망</h1><p class="forecast-subtitle">매주 토요일 정오 기준 · 타설 실적 기반</p></div>
       <button type="button" id="forecast-home">← 공정현황</button>
     </div>
     <p id="forecast-status" class="message" role="status"></p>
@@ -238,7 +238,7 @@
       <details class="board forecast-method">
         <summary>예측 산정 기준</summary>
         <ul>
-          <li>매주 월요일 오전 7시(한국시간)에 전날 일요일까지의 타설 실적을 집계합니다.</li>
+          <li>2027년 1월 2일부터 매주 토요일 정오(한국시간)에 그 시점까지 등록된 타설 실적을 집계합니다. 기존 일요일 기준 전망은 보존합니다.</li>
           <li>H파일·철근망 동시 시공 시작 이후 누적 평균 생산성으로 각 잔여 수량을 추정하고, 늦은 완료일을 전체 전망으로 표시합니다. 동시 시공 표본이 5작업일 미만이면 예측을 보류합니다.</li>
           <li>토요일·일요일·법정공휴일·대체공휴일을 제외하며, 평일 무타설일은 평균에 포함합니다.</li>
           <li>낙관·보수 전망은 평균 생산성의 +10%·−10%를 가정합니다. 전망은 확정 공기가 아닙니다.</li>
@@ -297,7 +297,7 @@
 <script src="./completions.js" defer></script>
 <script src="./pages-config.js" defer></script>
 <script src="./pages-auth.js" defer></script>
-<script src="./forecast.js?v=20261229-1" defer></script>
+<script src="./forecast.js?v=20261229-2" defer></script>
 <script src="./app.js?v=20261229-1" defer></script>
 </body>
 </html>
