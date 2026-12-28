@@ -22,6 +22,8 @@ const mainViews = {
   mypage: 'mypage-menu',
 };
 let mainView = 'tracker';
+let mainNavigationReady = false;
+let pendingHomeAction = null;
 const overview = {zoom:1, x:353.5, y:398.5, selected:null};
 const state = {...overview};
 const dayInMilliseconds = 86400000;
@@ -619,14 +621,13 @@ function recordHoleButton(id, label) {
   button.className = 'record-hole';
   button.textContent = id;
   button.setAttribute('aria-label', `${label} ${id} 도면에서 보기`);
-  button.onclick = () => {
-    showMainView('tracker');
+  button.onclick = () => navigateMainView('tracker', () => {
     if (pastDate && records[id] > pastDate) {
       selectTimelineDay(Math.min(dayNumber(records[id]), dayNumber(today)));
     }
     map.scrollIntoView({block:'center'});
     selectHole(id, {zoom:true});
-  };
+  });
   return button;
 }
 const historyPopup = $('completion-history');
@@ -1140,11 +1141,49 @@ function showMainView(view) {
   if (view === 'record-manager') refreshHistoryLatest();
   if (view === 'mypage' && user.role === 'admin') loadUsers();
 }
-for (const [view, menu] of Object.entries(mainViews)) {
-  $(menu).onclick = () => {
+// Keep exactly one in-app history entry above the tracker home.
+function historyMainView(state) {
+  return Object.hasOwn(mainViews, state?.cipMainView) ? state.cipMainView : 'tracker';
+}
+function initializeMainNavigation() {
+  const view = historyMainView(history.state);
+  history.scrollRestoration = 'manual';
+  history.replaceState({...history.state, cipMainView:view}, '');
+  mainNavigationReady = true;
+  showMainView(view);
+}
+function navigateMainView(view, afterNavigate = () => window.scrollTo(0, 0)) {
+  if (!mainNavigationReady || pendingHomeAction) return;
+  const previous = historyMainView(history.state);
+  if (view === 'tracker' && previous !== 'tracker') {
+    pendingHomeAction = afterNavigate;
+    history.back();
+    return;
+  }
+  if (view !== previous) {
+    const next = {...history.state, cipMainView:view};
+    if (previous === 'tracker') history.pushState(next, '');
+    else history.replaceState(next, '');
+  }
+  showMainView(view);
+  afterNavigate();
+}
+window.addEventListener('popstate', event => {
+  if (!mainNavigationReady) return;
+  const view = historyMainView(event.state);
+  const afterNavigate = pendingHomeAction;
+  pendingHomeAction = null;
+  if (view !== mainView) {
+    if ($('confirm').open && !saving) $('confirm').close('cancel');
+    if ($('entries').open && !saving) closeEntryDialog();
+    if (applicantDialog.open && !applicantFields.disabled) applicantDialog.close();
     showMainView(view);
-    window.scrollTo(0, 0);
-  };
+  }
+  if (afterNavigate && view === 'tracker') afterNavigate();
+  else window.scrollTo(0, 0);
+});
+for (const [view, menu] of Object.entries(mainViews)) {
+  $(menu).onclick = () => navigateMainView(view);
 }
 // 본문의 '기록관리' 버튼: 화면 전환 뒤 제목으로 초점을 옮겨 읽기 위치를 알린다.
 $('records-menu').addEventListener('click', () => $('history-title').focus({preventScroll:true}));
@@ -1455,7 +1494,7 @@ async function load() {
       $('approvals').hidden = false;
       loadUsers();
     }
-    showMainView('tracker');
+    initializeMainNavigation();
     window.addEventListener('focus', checkProjectDate);
     window.setInterval(checkProjectDate, 60000);
   } catch (error) {
