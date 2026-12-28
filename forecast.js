@@ -12,6 +12,8 @@ const ForecastView = (() => {
   const direction = days => days === null || !days ? '' : days < 0 ? ' earlier' : ' later';
   const statusText = item => item.status === 'calendar' ? '공휴일 달력 범위 초과'
     : item.status === 'insufficient' ? '예측 보류' : dateText(item.baseline);
+  const effective = item => item?.aiAnalysis?.baseline ? {...item,...item.aiAnalysis} : item;
+  const hasAI = item => Boolean(item?.aiAnalysis?.baseline);
   const sourceText = item => item.source === 'scheduled' ? '주간 자동 저장' : '소급 계산';
   let snapshots = [], selected = -1, requestId = 0;
   const set = (id, value) => { $(id).textContent = value; };
@@ -34,12 +36,12 @@ const ForecastView = (() => {
         $('forecast-title').scrollIntoView({block:'start'});
         $('forecast-week').focus({preventScroll:true});
       };
-      dateCell.append(button, make('small', 'forecast-small', sourceText(item)));
+      dateCell.append(button, make('small', 'forecast-small', (hasAI(item)?'AI · ':'통계 · ')+sourceText(item)));
       const countCell = make('td');
       countCell.append(make('strong', '', number(item.completed) + '공'), make('small', 'forecast-small', percent(item) + '%'));
       const finishCell = make('td');
-      finishCell.append(make('strong', '', statusText(item)));
-      const days = difference(item.baseline, snapshots[index-1]?.baseline);
+      finishCell.append(make('strong', '', statusText(effective(item))));
+      const days = difference(effective(item).baseline, effective(snapshots[index-1])?.baseline);
       if (days !== null) finishCell.append(make('small','forecast-small'+direction(days),changeText(days)));
       row.append(dateCell,countCell,finishCell);
       return row;
@@ -49,20 +51,31 @@ const ForecastView = (() => {
     if (!snapshots[index]) return;
     selected = index;
     const item = snapshots[index];
-    const days = difference(item.baseline, snapshots[index-1]?.baseline);
+    const days = difference(effective(item).baseline, effective(snapshots[index-1])?.baseline);
     $('forecast-week').value = String(index);
     $('forecast-prev').disabled = index === 0;
     $('forecast-next').disabled = index === snapshots.length - 1;
     $('forecast-latest').disabled = index === snapshots.length - 1;
-    set('forecast-date', statusText(item));
-    set('forecast-date-label', item.status === 'complete' ? '실제 전체 타설 완료일' : '전체 타설 예상 완료일');
+    const ai = item.aiAnalysis;
+    const projection = effective(item);
+    set('forecast-date', statusText(projection));
+    set('forecast-date-label', item.status === 'complete' ? '실제 전체 타설 완료일' : hasAI(item) ? 'AI 전체 타설 예상 완료일' : '전체 타설 예상 완료일');
     $('forecast-delta').className = 'forecast-delta' + direction(days);
-    set('forecast-delta',days===null?'전주 비교 없음':'전주 대비 '+changeText(days));
+    const mixed = index>0 && hasAI(item)!==hasAI(snapshots[index-1]);
+    set('forecast-delta',days===null?'전주 비교 없음':'전주 대비 '+changeText(days)+(mixed?' (산정 방식 다름)':''));
     const caption = item.status === 'complete' ? '전체 타설 완료'
       : item.status === 'calendar' ? '공식 월력요항 추가 확인 필요'
       : item.status === 'insufficient' ? '두 공종의 동시 시공 실적이 부족합니다.'
       : '동시 시공 이후 '+number(item.sampleDays)+'작업일 평균 · 휴일 제외';
-    set('forecast-caption',caption+' · '+sourceText(item));
+    set('forecast-caption',(hasAI(item)?'AI 생산성 가중 평균 · 휴일 제외 · '+(ai.source==='reconstructed'?'소급 분석':'주간 분석'):caption+' · '+sourceText(item)));
+    $('forecast-statistical').hidden = !hasAI(item);
+    set('forecast-statistical','통계 기준 '+statusText(item));
+    set('forecast-ai-status',hasAI(item)?'분석 완료':(index===snapshots.length-1?'분석 대기':'분석 기록 없음'));
+    set('forecast-ai-summary',hasAI(item)?ai.summary:'현재는 기존 통계적 공정전망을 표시합니다.');
+    $('forecast-ai-detail').hidden = !hasAI(item);
+    set('forecast-ai-change',hasAI(item)?ai.change:'');
+    $('forecast-ai-risks').replaceChildren(...(hasAI(item)?ai.risks.map(r=>make('li','',r)):[]));
+    set('forecast-ai-limits',hasAI(item)?ai.limitations:'');
     set('forecast-percent',percent(item)+'%');
     $('forecast-progress').value = Number(percent(item));
     set('forecast-count',number(item.completed)+' / '+number(item.total)+'공 완료');
@@ -70,7 +83,7 @@ const ForecastView = (() => {
     set('forecast-weekly-count',number(item.weeklyCompleted)+'공');
     set('forecast-weekly-days',item.weeklyDays===null?'작업일 확인 필요':'작업 가능 '+number(item.weeklyDays)+'일');
     for (const key of ['optimistic','baseline','conservative']) {
-      set('forecast-'+key,dateText(item[key]));
+      set('forecast-'+key,dateText(projection[key]));
     }
     $('forecast-revision').hidden = !item.revised;
     if (item.revised) {

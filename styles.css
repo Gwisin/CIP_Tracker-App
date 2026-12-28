@@ -684,3 +684,14 @@ html[data-theme="dark"] #forecast-menu { background:var(--soft); color:var(--tea
   .forecast-history-button { font-size:12px; }
   .forecast-delta { font-size:11px; }
 }
+
+/* AI assessment uses the existing muted site palette. */
+.forecast-statistical { font-size:12px; color:var(--muted); margin-top:7px; }
+.forecast-ai { padding:18px; }
+.forecast-ai-summary { font-size:14px; line-height:1.65; margin:12px 0 0; }
+.forecast-ai h3 { font-size:13px; margin:16px 0 5px; color:var(--teal); }
+.forecast-ai #forecast-ai-change,.forecast-ai ul { font-size:13px; line-height:1.65; }
+.forecast-ai ul { padding-left:18px; margin:6px 0 10px; }
+.forecast-ai #forecast-ai-limits { line-height:1.65; border-top:1px solid var(--line); padding-top:10px; }
+.forecast-ai .forecast-subtitle { overflow-wrap:anywhere; }
+@media(max-width:700px) { .forecast-ai { padding:15px; } }
