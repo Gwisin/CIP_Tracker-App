@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4" sizes="180x180">
 <link rel="manifest" href="./site.webmanifest?v=4">
 <script src="./theme.js"></script>
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=20261229-1">
 </head>
 <body class="gate-open login-open">
 <header class="site-header" id="site-header" hidden>
@@ -79,7 +79,7 @@
   <div id="tracker" hidden>
     <div class="tracker-summary">
       <div class="heading">
-        <h1>CIP 공정현황</h1>
+        <div class="tracker-title-row"><h1>CIP 공정현황</h1><button type="button" id="forecast-menu" aria-controls="forecast">공정전망</button></div>
         <p class="overall">전체 <span id="total"></span>개 중 <strong id="completed" aria-live="polite"></strong>개 누적 완료</p>
       </div>
       <dl class="metrics" aria-label="공종별 타설 현황">
@@ -189,6 +189,64 @@
     <p id="record-message" class="message ok" role="status"></p>
     <button type="button" id="history-more" aria-controls="history-list" hidden>더보기</button>
   </section>
+  <section id="forecast" aria-labelledby="forecast-title" hidden>
+    <div class="forecast-title-row">
+      <div><h1 id="forecast-title" tabindex="-1">공정전망</h1><p class="forecast-subtitle">매주 일요일 기준 · 타설 실적 기반</p></div>
+      <button type="button" id="forecast-home">← 공정현황</button>
+    </div>
+    <p id="forecast-status" class="message" role="status"></p>
+    <button type="button" id="forecast-retry" hidden>다시 확인</button>
+    <div id="forecast-content" hidden>
+      <div class="board forecast-weekbar">
+        <div class="forecast-weeknav">
+          <button type="button" id="forecast-prev" aria-label="이전 주">‹</button>
+          <select id="forecast-week" aria-label="전망 기준일"></select>
+          <button type="button" id="forecast-next" aria-label="다음 주">›</button>
+        </div>
+        <button type="button" id="forecast-latest">최신 주차</button>
+      </div>
+      <div class="forecast-layout">
+        <div class="forecast-summary">
+          <section class="board forecast-card" aria-labelledby="forecast-date-label">
+            <div class="forecast-card-heading"><h2 id="forecast-date-label">전체 타설 예상 완료일</h2><span id="forecast-delta" class="forecast-delta"></span></div>
+            <p id="forecast-date" class="forecast-date" aria-live="polite"></p>
+            <p id="forecast-caption" class="forecast-subtitle"></p>
+            <div class="forecast-progress-heading"><strong>전체 공정률</strong><strong id="forecast-percent"></strong></div>
+            <progress id="forecast-progress" max="100" value="0" aria-label="전체 공정률"></progress>
+            <div class="forecast-progress-count"><strong id="forecast-count"></strong><span id="forecast-remaining"></span></div>
+            <div class="forecast-weekly"><span>해당 주 타설 실적 <strong id="forecast-weekly-count"></strong></span><span id="forecast-weekly-days"></span></div>
+            <div id="forecast-revision" class="forecast-revision" hidden><h3>현재 기록 재계산 전망</h3><strong id="forecast-revised-date"></strong><p id="forecast-revised-count"></p></div>
+          </section>
+          <section class="board forecast-scenarios" aria-labelledby="forecast-scenarios-title">
+            <div class="forecast-card-heading"><h2 id="forecast-scenarios-title">공기 전망 범위</h2><span class="forecast-subtitle">타설 속도 변화 가정</span></div>
+            <div class="forecast-scenario-grid">
+              <div><span>낙관</span><strong id="forecast-optimistic"></strong><small>속도 +10%</small></div>
+              <div class="forecast-baseline"><span>기준</span><strong id="forecast-baseline"></strong><small>평균 유지</small></div>
+              <div><span>보수적</span><strong id="forecast-conservative"></strong><small>속도 −10%</small></div>
+            </div>
+            <p class="forecast-subtitle">장비 전환, 홀 깊이 및 추가 중단 등은 별도 반영하지 않습니다.</p>
+          </section>
+        </div>
+        <section class="board forecast-history" aria-labelledby="forecast-history-title">
+          <div class="forecast-history-heading"><h2 id="forecast-history-title">전망 히스토리</h2><p class="forecast-subtitle">기준일을 선택해 해당 주차 전망을 확인하세요.</p></div>
+          <table class="forecast-history-table">
+            <thead><tr><th scope="col">기준일</th><th scope="col">누적 완료</th><th scope="col">완료 전망</th></tr></thead>
+            <tbody id="forecast-history-body"></tbody>
+          </table>
+        </section>
+      </div>
+      <details class="board forecast-method">
+        <summary>예측 산정 기준</summary>
+        <ul>
+          <li>매주 월요일 오전 7시(한국시간)에 전날 일요일까지의 타설 실적을 집계합니다.</li>
+          <li>H파일·철근망 동시 시공 시작 이후 누적 평균 생산성으로 각 잔여 수량을 추정하고, 늦은 완료일을 전체 전망으로 표시합니다. 동시 시공 표본이 5작업일 미만이면 예측을 보류합니다.</li>
+          <li>토요일·일요일·법정공휴일·대체공휴일을 제외하며, 평일 무타설일은 평균에 포함합니다.</li>
+          <li>낙관·보수 전망은 평균 생산성의 +10%·−10%를 가정합니다. 전망은 확정 공기가 아닙니다.</li>
+          <li>과거 주차는 현재 유효 기록으로 소급 계산합니다. 저장된 원본은 보존하며 정정된 기록에 따른 재계산은 별도로 표시합니다.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
   <section class="mypage" id="mypage" aria-labelledby="mypage-title" hidden>
     <h1 id="mypage-title">마이페이지</h1>
     <dl class="mypage-profile">
@@ -239,7 +297,8 @@
 <script src="./completions.js" defer></script>
 <script src="./pages-config.js" defer></script>
 <script src="./pages-auth.js" defer></script>
-<script src="./app.js?v=20261228-2" defer></script>
+<script src="./forecast.js?v=20261229-1" defer></script>
+<script src="./app.js?v=20261229-1" defer></script>
 </body>
 </html>
 
