@@ -4,6 +4,7 @@ const ForecastView = (() => {
   const $ = id => document.getElementById(id);
   const number = value => Number(value).toLocaleString('ko-KR');
   const dateText = value => value ? value.replaceAll('-', '.') : '—';
+  const dayLabel = value => ['일','월','화','수','목','금','토'][new Date(value+'T00:00:00Z').getUTCDay()];
   const percent = item => item.total ? (100 * item.completed / item.total).toFixed(1) : '0.0';
   const difference = (current, previous) => current && previous
     ? Math.round((Date.parse(current) - Date.parse(previous)) / 86400000) : null;
@@ -27,7 +28,7 @@ const ForecastView = (() => {
       const button = make('button', 'forecast-history-button', dateText(item.cutoff));
       button.type = 'button';
       button.setAttribute('aria-pressed', String(index === selected));
-      button.setAttribute('aria-label', dateText(item.cutoff) + ' 일요일 전망 조회');
+      button.setAttribute('aria-label', dateText(item.cutoff) + ' ' + dayLabel(item.cutoff) + '요일 전망 조회');
       button.onclick = () => {
         select(index);
         $('forecast-title').scrollIntoView({block:'start'});
@@ -91,11 +92,11 @@ const ForecastView = (() => {
       snapshots = Array.isArray(data?.snapshots) ? data.snapshots : [];
       snapshots.sort((a,b)=>a.cutoff.localeCompare(b.cutoff));
       if (!snapshots.length) {
-        set('forecast-status','아직 집계할 주간 타설 실적이 없습니다. 첫 일요일 이후 전망이 생성됩니다.');
+        set('forecast-status','아직 집계할 주간 타설 실적이 없습니다. 첫 주간 집계 시점 이후 전망이 생성됩니다.');
         return;
       }
       $('forecast-week').replaceChildren(...snapshots.map((item,index)=>{
-        const option = make('option','',dateText(item.cutoff)+' (일)'+(index===snapshots.length-1?' · 최신':''));
+        const option = make('option','',dateText(item.cutoff)+' ('+dayLabel(item.cutoff)+')'+(index===snapshots.length-1?' · 최신':''));
         option.value = String(index); return option;
       }).reverse());
       const oldIndex = snapshots.findIndex(item=>item.cutoff===currentWeek);
