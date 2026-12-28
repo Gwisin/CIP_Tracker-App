@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4" sizes="180x180">
 <link rel="manifest" href="./site.webmanifest?v=4">
 <script src="./theme.js"></script>
-<link rel="stylesheet" href="./styles.css?v=20261229-1">
+<link rel="stylesheet" href="./styles.css?v=20261229-3">
 </head>
 <body class="gate-open login-open">
 <header class="site-header" id="site-header" hidden>
@@ -211,6 +211,7 @@
             <div class="forecast-card-heading"><h2 id="forecast-date-label">전체 타설 예상 완료일</h2><span id="forecast-delta" class="forecast-delta"></span></div>
             <p id="forecast-date" class="forecast-date" aria-live="polite"></p>
             <p id="forecast-caption" class="forecast-subtitle"></p>
+            <p id="forecast-statistical" class="forecast-statistical" hidden></p>
             <div class="forecast-progress-heading"><strong>전체 공정률</strong><strong id="forecast-percent"></strong></div>
             <progress id="forecast-progress" max="100" value="0" aria-label="전체 공정률"></progress>
             <div class="forecast-progress-count"><strong id="forecast-count"></strong><span id="forecast-remaining"></span></div>
@@ -225,6 +226,15 @@
               <div><span>보수적</span><strong id="forecast-conservative"></strong><small>속도 −10%</small></div>
             </div>
             <p class="forecast-subtitle">장비 전환, 홀 깊이 및 추가 중단 등은 별도 반영하지 않습니다.</p>
+          </section>
+          <section class="board forecast-ai" aria-labelledby="forecast-ai-title">
+            <div class="forecast-card-heading"><h2 id="forecast-ai-title">AI 종합 분석</h2><span id="forecast-ai-status" class="forecast-subtitle"></span></div>
+            <p id="forecast-ai-summary" class="forecast-ai-summary"></p>
+            <div id="forecast-ai-detail" hidden>
+              <h3>전주 대비 전망 변화</h3><p id="forecast-ai-change"></p>
+              <h3>주요 관찰 항목</h3><ul id="forecast-ai-risks"></ul>
+              <p id="forecast-ai-limits" class="forecast-subtitle"></p>
+            </div>
           </section>
         </div>
         <section class="board forecast-history" aria-labelledby="forecast-history-title">
@@ -241,7 +251,8 @@
           <li>2027년 1월 2일부터 매주 토요일 정오(한국시간)에 그 시점까지 등록된 타설 실적을 집계합니다. 기존 일요일 기준 전망은 보존합니다.</li>
           <li>H파일·철근망 동시 시공 시작 이후 누적 평균 생산성으로 각 잔여 수량을 추정하고, 늦은 완료일을 전체 전망으로 표시합니다. 동시 시공 표본이 5작업일 미만이면 예측을 보류합니다.</li>
           <li>토요일·일요일·법정공휴일·대체공휴일을 제외하며, 평일 무타설일은 평균에 포함합니다.</li>
-          <li>낙관·보수 전망은 평균 생산성의 +10%·−10%를 가정합니다. 전망은 확정 공기가 아닙니다.</li>
+          <li>AI는 전체·최근 10·20작업일의 생산성과 호기별 실적을 비교해 관측된 속도의 가중치를 선정합니다. 최종 날짜는 해당 가중 평균과 공식 작업일 달력으로 계산합니다. AI 분석이 없으면 기존 통계 전망을 표시합니다.</li>
+          <li>낙관·보수 전망은 적용 생산성의 +10%·−10%를 가정합니다. 전망은 확정 공기가 아닙니다.</li>
           <li>과거 주차는 현재 유효 기록으로 소급 계산합니다. 저장된 원본은 보존하며 정정된 기록에 따른 재계산은 별도로 표시합니다.</li>
         </ul>
       </details>
@@ -297,7 +308,7 @@
 <script src="./completions.js" defer></script>
 <script src="./pages-config.js" defer></script>
 <script src="./pages-auth.js" defer></script>
-<script src="./forecast.js?v=20261229-2" defer></script>
+<script src="./forecast.js?v=20261229-3" defer></script>
 <script src="./app.js?v=20261229-1" defer></script>
 </body>
 </html>
